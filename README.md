@@ -1,24 +1,37 @@
-# Projeto Data Lake Simples e Robusto
+# DataLake Nexus
 
-Este projeto entrega uma base prática para implantação de um **data lake simples, mas robusto**, usando arquitetura em camadas **Raw → Bronze → Silver → Gold**.
+Projeto base para implantação de um **data lake simples, moderno e robusto**, estruturado em camadas **Raw → Bronze → Silver → Gold**.
 
-## Objetivo
+## 🎯 Objetivo
 
-Criar uma estrutura inicial pronta para:
-- receber dados brutos;
-- padronizar e validar dados;
-- gerar camadas analíticas;
-- evoluir futuramente para AWS, Azure ou GCP.
+O `DataLake Nexus` foi criado para servir como um ponto de partida confiável para:
 
-## Stack proposta
+- ingestão de dados brutos;
+- padronização e validação de dados;
+- geração de camadas analíticas;
+- evolução futura para ambientes em nuvem.
 
-- **Python** para ingestão e transformação
-- **Pandas + DuckDB** para processamento local
-- **MinIO** como armazenamento objeto compatível com S3
-- **PostgreSQL** para metadados e futura governança
-- **Docker Compose** para subir a infraestrutura local
+## 🚀 Principais recursos
 
-## Estrutura do projeto
+- arquitetura no padrão **Medallion**;
+- pipeline local em `Python`;
+- processamento com `Pandas` e `DuckDB`;
+- estrutura compatível com `MinIO` e `PostgreSQL`;
+- configuração simples por `.env` e `YAML`;
+- geração de relatórios de qualidade.
+
+## 🧱 Stack adotada
+
+| Componente | Função |
+|---|---|
+| `Python` | ingestão e transformação |
+| `Pandas` | manipulação de dados |
+| `DuckDB` | agregação analítica e escrita Parquet |
+| `MinIO` | armazenamento objeto compatível com S3 |
+| `PostgreSQL` | base para metadados e governança futura |
+| `Docker Compose` | execução local dos serviços |
+
+## 📂 Estrutura do projeto
 
 ```text
 projeto - data lake/
@@ -30,7 +43,8 @@ projeto - data lake/
 │   ├── silver/
 │   └── gold/
 ├── docs/
-│   └── arquitetura.md
+│   ├── arquitetura.md
+│   └── roadmap.md
 ├── scripts/
 │   └── run_pipeline.ps1
 ├── src/
@@ -38,17 +52,17 @@ projeto - data lake/
 │   ├── config.py
 │   ├── create_sample_data.py
 │   └── pipeline.py
+├── CHANGELOG.md
+├── LICENSE
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
 └── requirements.txt
 ```
 
-## Como executar
+## ▶️ Como executar
 
-### 1) Preparar ambiente
-
-No PowerShell:
+### 1. Preparar o ambiente
 
 ```powershell
 cd "c:\Users\sarah.zanardi\Downloads\projeto - data lake"
@@ -58,47 +72,54 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2) Subir infraestrutura local (opcional, mas recomendado)
-
-```powershell
-docker compose up -d
-```
-
-Serviços:
-- **MinIO API:** `http://localhost:9000`
-- **MinIO Console:** `http://localhost:9001`
-- **PostgreSQL:** `localhost:5432`
-
-### 3) Rodar pipeline
+### 2. Rodar o pipeline
 
 ```powershell
 python -m src.pipeline
 ```
 
-Ou com o script:
+Ou, se preferir:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1
 ```
 
-## Resultado esperado
+### 3. Subir a infraestrutura local com Docker
 
-Após a execução, serão gerados arquivos em:
-- `data/raw/`
-- `data/bronze/`
-- `data/silver/`
-- `data/gold/`
+```powershell
+docker compose up -d
+```
 
-Especialmente:
-- `sales_bronze.parquet`
-- `sales_silver.parquet`
-- `sales_gold_summary.parquet`
-- `sales_gold_summary.csv`
-- `quality_report.json`
+Serviços disponíveis:
 
-## Próximos passos sugeridos
+- `MinIO API`: `http://localhost:9000`
+- `MinIO Console`: `http://localhost:9001`
+- `PostgreSQL`: `localhost:5432`
 
-1. conectar uma fonte real (ERP, CSV, API, banco);
-2. publicar a mesma arquitetura em nuvem;
-3. adicionar orquestração com Airflow ou Prefect;
-4. incluir monitoramento e catálogo de dados.
+## 📊 Saídas geradas
+
+Após a execução, o projeto cria arquivos como:
+
+- `data/raw/sales_raw.csv`
+- `data/bronze/sales_bronze.parquet`
+- `data/silver/sales_silver.parquet`
+- `data/gold/sales_gold_summary.parquet`
+- `data/gold/sales_gold_summary.csv`
+- `data/gold/quality_report.json`
+
+## 🗺️ Documentação complementar
+
+- arquitetura: [`docs/arquitetura.md`](docs/arquitetura.md)
+- roadmap: [`docs/roadmap.md`](docs/roadmap.md)
+- histórico de mudanças: [`CHANGELOG.md`](CHANGELOG.md)
+
+## 🔭 Próximos passos
+
+1. conectar uma fonte real de dados;
+2. incluir orquestração do pipeline;
+3. adicionar monitoramento e observabilidade;
+4. evoluir para `AWS`, `Azure` ou `GCP`.
+
+## 📄 Licença
+
+Este projeto está distribuído sob a licença [`MIT`](LICENSE).
