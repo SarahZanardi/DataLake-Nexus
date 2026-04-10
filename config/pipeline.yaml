@@ -1,0 +1,13 @@
+project_name: data-lake-starter
+source_file: sales_raw.csv
+required_columns:
+  - order_id
+  - order_date
+  - customer
+  - product
+  - quantity
+  - unit_price
+  - region
+non_negative_columns:
+  - quantity
+  - unit_price
