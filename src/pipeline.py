@@ -36,6 +36,7 @@ def ensure_directories(settings: Settings) -> None:
         settings.bronze_path,
         settings.silver_path,
         settings.gold_path,
+        settings.warehouse_path.parent,
     ]:
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -143,6 +144,41 @@ def write_quality_report(
     return report_file
 
 
+def publish_warehouse_database(
+    bronze_df: pd.DataFrame,
+    silver_df: pd.DataFrame,
+    gold_df: pd.DataFrame,
+    settings: Settings,
+) -> Path:
+    warehouse_file = settings.warehouse_path
+    warehouse_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with duckdb.connect(str(warehouse_file)) as connection:
+        connection.execute("CREATE SCHEMA IF NOT EXISTS analytics")
+        connection.register("bronze_df_view", bronze_df)
+        connection.register("silver_df_view", silver_df)
+        connection.register("gold_df_view", gold_df)
+
+        connection.execute("CREATE OR REPLACE TABLE analytics.sales_bronze AS SELECT * FROM bronze_df_view")
+        connection.execute("CREATE OR REPLACE TABLE analytics.sales_silver AS SELECT * FROM silver_df_view")
+        connection.execute("CREATE OR REPLACE TABLE analytics.sales_gold_summary AS SELECT * FROM gold_df_view")
+        connection.execute(
+            """
+            CREATE OR REPLACE VIEW analytics.vw_daily_revenue AS
+            SELECT
+                CAST(order_date AS DATE) AS order_date,
+                region,
+                SUM(quantity) AS total_items,
+                ROUND(SUM(revenue), 2) AS total_revenue
+            FROM analytics.sales_silver
+            GROUP BY 1, 2
+            ORDER BY 1, 4 DESC
+            """
+        )
+
+    return warehouse_file
+
+
 def main() -> None:
     settings = load_settings()
     setup_logging(settings.log_level)
@@ -155,6 +191,7 @@ def main() -> None:
     silver_df, silver_file, duplicate_count = write_silver(bronze_df, settings)
     gold_df, gold_parquet, gold_csv = write_gold(silver_df, settings)
     report_file = write_quality_report(raw_df, silver_df, duplicate_count, settings)
+    warehouse_file = publish_warehouse_database(bronze_df, silver_df, gold_df, settings)
 
     logger.info("Fonte processada: %s", source_file)
     logger.info("Bronze: %s", bronze_file)
@@ -162,6 +199,7 @@ def main() -> None:
     logger.info("Gold parquet: %s", gold_parquet)
     logger.info("Gold csv: %s", gold_csv)
     logger.info("Quality report: %s", report_file)
+    logger.info("Warehouse DB: %s", warehouse_file)
     logger.info("Pipeline finalizado com sucesso. %s linhas agregadas em Gold.", len(gold_df))
 
 

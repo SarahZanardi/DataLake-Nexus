@@ -21,6 +21,7 @@ class Settings:
     bronze_path: Path
     silver_path: Path
     gold_path: Path
+    warehouse_path: Path
     log_level: str
     pipeline_config: dict[str, Any]
 
@@ -45,6 +46,7 @@ def load_settings() -> Settings:
         bronze_path=_resolve_path(os.getenv("BRONZE_PATH", "data/bronze"), ROOT_DIR),
         silver_path=_resolve_path(os.getenv("SILVER_PATH", "data/silver"), ROOT_DIR),
         gold_path=_resolve_path(os.getenv("GOLD_PATH", "data/gold"), ROOT_DIR),
+        warehouse_path=_resolve_path(os.getenv("WAREHOUSE_PATH", "data/warehouse/datalake.duckdb"), ROOT_DIR),
         log_level=os.getenv("LOG_LEVEL", "INFO"),
         pipeline_config=pipeline_config,
     )

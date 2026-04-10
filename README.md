@@ -26,7 +26,8 @@ O `DataLake Nexus` foi criado para servir como um ponto de partida confiável pa
 |---|---|
 | `Python` | ingestão e transformação |
 | `Pandas` | manipulação de dados |
-| `DuckDB` | agregação analítica e escrita Parquet |
+| `DuckDB` | agregação analítica, escrita Parquet e base analítica local |
+| `Dash` | dashboard web para visualização dos indicadores |
 | `MinIO` | armazenamento objeto compatível com S3 |
 | `PostgreSQL` | base para metadados e governança futura |
 | `Docker Compose` | execução local dos serviços |
@@ -37,15 +38,19 @@ O `DataLake Nexus` foi criado para servir como um ponto de partida confiável pa
 projeto - data lake/
 ├── config/
 │   └── pipeline.yaml
+├── dashboard/
+│   └── app.py
 ├── data/
 │   ├── raw/
 │   ├── bronze/
 │   ├── silver/
-│   └── gold/
+│   ├── gold/
+│   └── warehouse/
 ├── docs/
 │   ├── arquitetura.md
 │   └── roadmap.md
 ├── scripts/
+│   ├── run_dashboard.ps1
 │   └── run_pipeline.ps1
 ├── src/
 │   ├── __init__.py
@@ -84,7 +89,25 @@ Ou, se preferir:
 powershell -ExecutionPolicy Bypass -File .\scripts\run_pipeline.ps1
 ```
 
-### 3. Subir a infraestrutura local com Docker
+### 3. Abrir o dashboard
+
+```powershell
+python .\dashboard\app.py
+```
+
+Ou, se preferir:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_dashboard.ps1
+```
+
+Acesse no navegador:
+
+- `Dashboard`: `http://127.0.0.1:8050`
+
+### 4. Subir a infraestrutura local com Docker
+
+> Requer Docker instalado na máquina.
 
 ```powershell
 docker compose up -d
@@ -106,6 +129,7 @@ Após a execução, o projeto cria arquivos como:
 - `data/gold/sales_gold_summary.parquet`
 - `data/gold/sales_gold_summary.csv`
 - `data/gold/quality_report.json`
+- `data/warehouse/datalake.duckdb`
 
 ## 🗺️ Documentação complementar
 
